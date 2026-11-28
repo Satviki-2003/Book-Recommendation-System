@@ -1,6 +1,6 @@
 # NextRead Analytics: Hybrid Book Recommendation Engine 📚
 
-NextRead Analytics is a full-stack, web-based recommendation system that moves complex data science modeling out of static development environments and into a live, interactive production application. Built using Flask and Pandas, the engine serves multi-layered, personalized book suggestions in real-time based on hybrid filtering methodologies.
+NextRead Analytics is a flask web app that serves personalized book recommendations from a 5-tier hybrid recommender (user-based CF, item-based CF, demographic, popularity, latest releases), built with Pandas and scikit-learn on the Book-Crossing dataset (1.15M ratings).
 
 
 ---
@@ -12,11 +12,11 @@ NextRead Analytics is a full-stack, web-based recommendation system that moves c
 Unlike basic recommendation scripts that return a single linear list, NextRead Analytics processes data through a tiered pipeline to generate distinct, strategically segmented recommendation "shelves" as seen in the application:
 
 * 👥 **Collaborative Filtering ("Users Like You Also Read"):** Computes user-to-user vector similarities over high-dimensional sparse matrices to map user preferences accurately based on historical interaction data.
-* 📖 **Content-Based Filtering ("Because You Like"):** Evaluates item-to-item vector similarities using book metadata features, recommending items with high thematic or categorical alignment to the user's history.
+* 📖 **Content-Based Filtering ("Because You Like"):** Evaluates item-to-item vector similarities using book ratings, recommending items with similar rating patterns.
 * 📊 **Demographic Filtering ("Popular Among Your Age Group"):** Leveraged to segment users by age metadata, serving targeted trending items within specific cohorts to mitigate the cold-start problem.
 * 🌟 **Popular Choices:** Analyzes global interaction logs and rating frequencies to calculate an objective popularity baseline tier.
 * ⏳ **Latest Release:** Implements a publication-year sort filter to highlight newly published titles dynamically.
-* ⚡ **Real-Time Inference Layer:** A lightweight Flask backend routes user inputs, calculates vector similarities on demand, and instantly updates the glassmorphic user interface.
+* ⚡ **Precomputed similarity matrices:**  dataset_prep.py computes the similarity matrices once and saves them to models/. The app loads them at startup, so each request is a lookup.
 
 ![System Architecture Diagram](assets/sytem_architecture.png)
 
@@ -35,6 +35,8 @@ Unlike basic recommendation scripts that return a single linear list, NextRead A
 ├── Data_Preparation
     ├── Dataset                      # Folder to store donloaded datasets
     ├── dataset_prep.py              # Model Building Script
+├── Jupyter Notebook
+    ├── Book_Recommendation.ipynb    # Jupyter Notebook 
 ├── assets/
     ├── system_architecture.png      # System Architecture
 ├── models                           # Folder to store models
