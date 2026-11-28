@@ -1,6 +1,6 @@
 # NextRead Analytics: Hybrid Book Recommendation Engine 📚
 
-NextRead Analytics is a flask web app that serves personalized book recommendations from a 5-tier hybrid recommender (user-based CF, item-based CF, demographic, popularity, latest releases), built with Pandas and scikit-learn on the Book-Crossing dataset (1.15M ratings).
+NextRead Analytics is a Flask web app that serves personalized book recommendations from a 5-tier hybrid recommender (user-based CF, item-based CF, demographic, popularity, latest releases), built with Pandas and scikit-learn on the Book-Crossing dataset (1.15M ratings).
 
 
 ---
@@ -9,32 +9,47 @@ NextRead Analytics is a flask web app that serves personalized book recommendati
 ---
 ## 🚀 Key Features & Architecture
 
-Unlike basic recommendation scripts that return a single linear list, NextRead Analytics processes data through a tiered pipeline to generate distinct, strategically segmented recommendation "shelves" as seen in the application:
+The app builds several recommendation shelves from different signals:
 
-* 👥 **Collaborative Filtering ("Users Like You Also Read"):** Computes user-to-user vector similarities over high-dimensional sparse matrices to map user preferences accurately based on historical interaction data.
-* 📖 **Content-Based Filtering ("Because You Like"):** Evaluates item-to-item vector similarities using book ratings, recommending items with similar rating patterns.
-* 📊 **Demographic Filtering ("Popular Among Your Age Group"):** Leveraged to segment users by age metadata, serving targeted trending items within specific cohorts to mitigate the cold-start problem.
-* 🌟 **Popular Choices:** Analyzes global interaction logs and rating frequencies to calculate an objective popularity baseline tier.
-* ⏳ **Latest Release:** Implements a publication-year sort filter to highlight newly published titles dynamically.
-* ⚡ **Precomputed similarity matrices:**  dataset_prep.py computes the similarity matrices once and saves them to models/. The app loads them at startup, so each request is a lookup.
+* 👥 **Collaborative Filtering ("Users Like You Also Read"):** Finds users with similar rating histories over a sparse user-item matrix and recommends books they liked.
+* 📖 **Item-Based Collaborative Filtering ("Because You Like"):** Finds books with similar rating patterns to the ones a user has rated.
+* 📊 **Demographic Filtering ("Popular Among Your Age Group"):** Recommends books that are popular within the user's age group, which helps users with little or no rating history.
+* 🌟 **Popular Choices:** Ranks books by how many ratings they receive.
+* ⏳ **Latest Release:** Shows the most recently published titles in the dataset.
+* ⚡ **Precomputed similarity matrices:**  `bashdataset_prep.py` computes the similarity matrices once and saves them to `models/`. The app loads them at startup, so each request is a lookup.
 
-![System Architecture Diagram](assets/sytem_architecture.png)
+![System Architecture Diagram](assets/system_architecture.png)
 
 ---
 
 ## 🛠️ Tech Stack & Tools
 
-* **Core Language:** Python (Object-Oriented Programming)
-* **Data Manipulation:** Pandas, Sklearn
-* **Backend Framework:** Flask (WSGI Web Server Application)
-* **Frontend UI:** HTML5, CSS3 (Custom responsive layout with dynamic loading mechanics)
+* **Language:** Python (OOP)
+* **Data and modeling:** Pandas, NumPy, scikit-learn (cosine similarity)
+* **Backend:** Flask
+* **Frontend:** HTML, CSS
+
+---
+## 📊 Dataset Insights
+- 1.15M ratings; ~62% are implicit (0), so interaction is used as a signal
+- Explicit scores skew positive (7, 8, 10)
+- The top 1% of titles receive ~25% of all ratings
+---
+## ⚡ Performance
+Recommendation response time dropped ~87% (12s to <1.5s) after precomputing similarity matrices and restructuring the backend into OOP modules. Measured locally: one machine, single user, 5-run average.
+---
+## ⚠️ Limitations
+- No offline evaluation yet (next step: precision@k on a held-out split)
+- Similarity matrices must be recomputed when new ratings arrive
+- Users with no history rely on the demographic and popularity tiers
+- Runs locally on the Flask development server, not deployed
 
 ---
 ## 📂 Repository Structure
 ```
 ├── Data_Preparation
-    ├── Dataset                      # Folder to store donloaded datasets
-    ├── dataset_prep.py              # Model Building Script
+    ├── Dataset                      # Folder to store downloaded datasets
+    ├── dataset_prep.py              # Data prep and similarity-matrix precomputation
 ├── Jupyter Notebook
     ├── Book_Recommendation.ipynb    # Jupyter Notebook 
 ├── assets/
@@ -45,14 +60,14 @@ Unlike basic recommendation scripts that return a single linear list, NextRead A
         ├── Generic-book-cover.png   # A generic book cover for missing images
     ├── styling
         ├── style.css                # CSS file for home page
-        ├── result-page-styling      # CSS file for Recommendation page
+        ├── result-page-styling.css  # CSS file for Recommendation page
 ├── templates
     ├── index.html                   # Home Page
     ├── result_page.html             # Recommendations result page
 ├── app.py                           # Main server logic
 ├── recommendation_system.py         # Recommendation System Logic
-├── requirements.txt                 # Project dependecies
-├── ReadME.md                        # Documentation
+├── requirements.txt                 # Project dependencies
+├── README.md                        # Documentation
 ```
 
 ## ⚙️ Local Installation & Setup
@@ -60,12 +75,12 @@ To run this project locally, clone the repository and install the required depen
 
 ### Clone the repository
 ```
-git clone https://github.com/Satviki-2003/Book-Recommendation-System/tree/main/NextRead-Analytics
+git clone https://github.com/Satviki-2003/Book-Recommendation-System.git
 ```
 
 ### Navigate into the project directory
 ```
-cd NextRead-Analytics
+cd Book-Recommendation-System/NextRead-Analytics
 ```
 
 ### Install dependencies
@@ -73,12 +88,10 @@ cd NextRead-Analytics
 pip install -r requirements.txt
 ```
 
-### Download Dataset
-Download [Book Recommendation Dataset](https://www.kaggle.com/datasets/saurabhbagchi/books-dataset)
+### Download the dataset
+Download the [Book Recommendation Dataset](https://www.kaggle.com/datasets/saurabhbagchi/books-dataset) and place `Books.csv`, `Ratings.csv` and `Users.csv` in `Data_Preparation/Dataset/` 
 
 ### Model Preparation
-Upload datasets into Dataset folder as separate files. 
-Then run:
 ```
 cd Data_Preparation
 python dataset_prep.py
